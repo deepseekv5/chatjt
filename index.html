@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ChatJT — 轻量在线对话，免费模型直连，数据只存本机" />
+  <title>ChatJT</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0f'/%3E%3Cpath d='M9 10.5h14v9H15l-4 3.5v-3.5H9z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 左侧栏 -->
+    <aside id="sidebar">
+      <div class="side-top">
+        <button id="newChatBtn" class="new-chat" title="新对话">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>新对话</span>
+        </button>
+      </div>
+      <div id="history" class="history"></div>
+      <div class="side-footer">
+        <button id="settingsBtn" class="side-link" title="设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          <span>设置</span>
+        </button>
+        <div class="side-note">数据仅保存在本机浏览器</div>
+      </div>
+    </aside>
+
+    <!-- 主区 -->
+    <main id="main">
+      <header id="topbar">
+        <button id="sidebarToggle" class="icon-btn" title="侧栏">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+        <div class="model-wrap">
+          <button id="modelBtn" class="model-btn"><span id="modelName">加载中…</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="modelMenu" class="model-menu hidden"></div>
+        </div>
+        <div class="top-spacer"></div>
+      </header>
+
+      <div id="scroll">
+        <div id="messages">
+          <!-- 空态 -->
+          <div id="emptyState" class="empty">
+            <div class="empty-logo" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d0d0f"/><path d="M9 10.5h14v9H15l-4 3.5v-3.5H9z" fill="#fff"/></svg>
+            </div>
+            <h1>有什么可以帮忙的？</h1>
+            <div id="suggestions" class="suggestions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-zone">
+        <div id="composer" class="composer">
+          <textarea id="input" rows="1" placeholder="给 ChatJT 发送消息" spellcheck="false"></textarea>
+          <div class="composer-actions">
+            <button id="sendBtn" class="send-btn" title="发送" disabled>
+              <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-7 7h4.5v9h5v-9H19z"/></svg>
+              <svg id="stopIcon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="composer-hint">Enter 发送 · Shift+Enter 换行 · 免费模型可能有速率限制</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 设置弹层 -->
+  <div id="settingsModal" class="modal-mask hidden">
+    <div class="modal" role="dialog" aria-label="设置">
+      <div class="modal-head">
+        <h2>设置</h2>
+        <button id="settingsClose" class="icon-btn" title="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span class="field-label">OpenRouter API Key（可选）</span>
+          <input id="orKeyInput" type="password" placeholder="sk-or-v1-…" autocomplete="off" />
+          <span class="field-help">用于解锁 Kilo 同款免费模型（OpenRouter <code>:free</code> 档）。免key的 Pollinations 无需配置。Key 仅存本机浏览器 localStorage，不上传任何服务器。<a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">免费获取</a></span>
+        </label>
+        <div class="modal-foot">
+          <button id="clearDataBtn" class="btn-danger">清空全部对话</button>
+          <div class="foot-right">
+            <button id="settingsCancel" class="btn-ghost">取消</button>
+            <button id="settingsSave" class="btn-solid">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
