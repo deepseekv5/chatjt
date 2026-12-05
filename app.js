@@ -249,6 +249,8 @@ function renderHistory() {
     div.addEventListener('click', (e) => {
       if (e.target.closest('.del')) return;
       switchConv(c.id);
+      // 手机上选完会话立刻回到对话本身
+      if (mqMobile.matches) setSidebar(false);
     });
     div.querySelector('.del').addEventListener('click', () => deleteConv(c.id));
     el.history.appendChild(div);
@@ -548,10 +550,27 @@ function saveSettings() {
   toast('已保存');
 }
 
+// ── 移动端侧栏：默认收起，开合带遮罩 ──
+const mqMobile = window.matchMedia('(max-width: 768px)');
+function setSidebar(open) {
+  el.sidebar.classList.toggle('collapsed', !open);
+  document.body.classList.toggle('sidebar-open', open && mqMobile.matches);
+}
+function syncSidebarForViewport() {
+  // 切到手机宽度默认收起；桌面恒开
+  if (mqMobile.matches) setSidebar(false);
+  else { el.sidebar.classList.remove('collapsed'); document.body.classList.remove('sidebar-open'); }
+}
+
 // ── 事件绑定 ──
 function bind() {
-  $('newChatBtn').addEventListener('click', newConv);
-  $('sidebarToggle').addEventListener('click', () => el.sidebar.classList.toggle('collapsed'));
+  $('newChatBtn').addEventListener('click', () => { newConv(); if (mqMobile.matches) setSidebar(false); });
+  $('sidebarToggle').addEventListener('click', () => {
+    if (mqMobile.matches) setSidebar(el.sidebar.classList.contains('collapsed'));
+    else el.sidebar.classList.toggle('collapsed');
+  });
+  document.querySelector('.side-backdrop').addEventListener('click', () => setSidebar(false));
+  mqMobile.addEventListener('change', syncSidebarForViewport);
   el.modelBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (el.modelMenu.classList.contains('hidden')) openModelMenu(); else closeModelMenu();
@@ -592,6 +611,7 @@ function init() {
   renderSuggestions();
   renderModelBtn();
   bind();
+  syncSidebarForViewport();
   updateSend();
   fetchPollModels();
   if (orKey) fetchOrModels(false);

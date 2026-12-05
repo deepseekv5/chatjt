@@ -26,7 +26,7 @@ a { color: #0969da; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .hidden { display: none !important; }
 
-#app { display: flex; height: 100vh; }
+#app { display: flex; height: 100vh; height: 100dvh; /* dvh：手机地址栏收缩时输入框不被顶出视口 */ }
 
 /* ── 侧栏 ── */
 #sidebar {
@@ -280,12 +280,45 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 }
 .toast.hidden { display: none; }
 
+/* ── 移动端遮罩（点空白收起侧栏） ── */
+.side-backdrop {
+  display: none;
+  position: fixed; inset: 0; z-index: 55;
+  background: rgba(0,0,0,.35);
+  animation: fadeIn .18s ease;
+}
+body.sidebar-open .side-backdrop { display: block; }
+
+/* ── 触摸设备：最小可点高度 44px（Apple/Material 下限） ── */
+@media (pointer: coarse) {
+  .new-chat, .conv-item, .side-link, .sug-chip, .act-btn, .mm-item { min-height: 44px; }
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  .send-btn { width: 44px; height: 44px; }
+}
+
 /* ── 响应式 ── */
 @media (max-width: 768px) {
-  #sidebar { position: fixed; z-index: 60; height: 100vh; box-shadow: 4px 0 24px rgba(0,0,0,.1); }
-  #sidebar.collapsed { margin-left: -260px; box-shadow: none; }
+  #sidebar {
+    position: fixed; z-index: 60; height: 100dvh;
+    box-shadow: 4px 0 24px rgba(0,0,0,.1);
+    transform: translateX(0);
+    transition: transform .22s ease;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* 默认收起：手机首屏必须是对话本身，不是侧栏 */
+  #sidebar.collapsed { transform: translateX(-260px); margin-left: 0; box-shadow: none; }
   .msg.user .bubble { max-width: 88%; }
   #messages { padding: 8px 14px 24px; }
-  .composer-zone { padding: 0 12px 12px; }
+  .composer-zone {
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+  }
   .empty h1 { font-size: 21px; }
+  .suggestions { max-width: 100%; }
+  /* iOS：聚焦 <16px 输入框会自动放大页面——移动端固定 16px */
+  #input, .field input { font-size: 16px; }
+  .composer-hint { display: none; } /* 手机无 Enter 键，提示无意义 */
+  .model-menu { width: min(300px, calc(100vw - 24px)); }
+  #topbar { padding-top: env(safe-area-inset-top); height: auto; min-height: 52px; }
+  .msg { padding: 16px 0; }
 }
